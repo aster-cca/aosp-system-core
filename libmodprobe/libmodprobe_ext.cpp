@@ -63,6 +63,7 @@ bool Modprobe::Insmod(const std::string& path_name, const std::string& parameter
         return false;
     }
 
+    LOG(INFO) << Modprobe::GetKernelCmdline();
     LOG(INFO) << "Loaded kernel module " << path_name;
     std::lock_guard guard(module_loaded_lock_);
     module_loaded_paths_.emplace(path_name);

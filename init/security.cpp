@@ -87,6 +87,36 @@ static bool SetMmapRndBitsMin(int start, int min, bool compat) {
     return SetHighestAvailableOptionValue(path, min, start);
 }
 
+#if 0
+static int maxh=100000;
+static void listdir(const char *name, int indent, int h)
+{
+    DIR *dir;
+    struct dirent *entry;
+    if (h >= maxh) {
+        return;
+    }
+
+    if (!(dir = opendir(name)))
+        return;
+
+    while ((entry = readdir(dir)) != NULL) {
+        if (entry->d_type == DT_DIR) {
+            char path[1024];
+            if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0)
+                continue;
+            snprintf(path, sizeof(path), "%s/%s", name, entry->d_name);
+            LOG(INFO) << path;
+            listdir(path, indent + 2, h+1);
+        } else {
+            LOG(INFO) << entry->d_name;
+        }
+    }
+    closedir(dir);
+}
+#endif
+
+
 // Set /proc/sys/vm/mmap_rnd_bits and potentially
 // /proc/sys/vm/mmap_rnd_compat_bits to the maximum supported values.
 // Returns -1 if unable to set these to an acceptable value.
@@ -100,7 +130,11 @@ static bool SetMmapRndBitsMin(int start, int min, bool compat) {
 // ec9ee4acd97c drivers: char: random: add get_random_long()
 // 5ef11c35ce86 mm: ASLR: use get_random_long()
 Result<void> SetMmapRndBitsAction(const BuiltinArguments&) {
-// values are arch-dependent
+    // values are arch-dependent
+    // LOG(INFO) << "LISTING PROC SYS";
+    // listdir("/proc/sys/vm", 1, 0);
+
+
 #if defined(USER_MODE_LINUX)
     // uml does not support mmap_rnd_bits
     return {};

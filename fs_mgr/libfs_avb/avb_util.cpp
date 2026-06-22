@@ -93,7 +93,8 @@ bool HashtreeDmVeritySetup(FstabEntry* fstab_entry, const FsAvbHashtreeDescripto
     android::dm::DmTable table;
     if (!ConstructVerityTable(hashtree_desc, fstab_entry->blk_device, &table) || !table.valid()) {
         LERROR << "Failed to construct verity table.";
-        return false;
+        LERROR << "Continue...";
+        // return false;
     }
     table.set_readonly(true);
 

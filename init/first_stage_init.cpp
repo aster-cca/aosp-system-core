@@ -110,7 +110,7 @@ bool ForceNormalBoot(const std::string& cmdline, const std::string& bootconfig) 
 
 static void Copy(const char* src, const char* dst) {
     if (link(src, dst) == 0) {
-        LOG(INFO) << "hard linking " << src << " to " << dst << " succeeded";
+        LOG(ERROR) << "hard linking " << src << " to " << dst << " succeeded";
         return;
     }
     PLOG(FATAL) << "hard linking " << src << " to " << dst << " failed";
@@ -123,12 +123,12 @@ void PrepareSwitchRoot() {
     constexpr const char* dst = "/first_stage_ramdisk/system/bin/snapuserd";
 
     if (access(dst, X_OK) == 0) {
-        LOG(INFO) << dst << " already exists and it can be executed";
+        LOG(ERROR) << dst << " already exists and it can be executed";
         return;
     }
 
     if (access(src, F_OK) != 0) {
-        PLOG(INFO) << "Not moving " << src << " because it cannot be accessed";
+        PLOG(ERROR) << "Not moving " << src << " because it cannot be accessed";
         return;
     }
 
@@ -169,7 +169,7 @@ bool LoadKernelModules(bool recovery, bool want_console, bool want_parallel, int
 
     std::unique_ptr<DIR, decltype(&closedir)> base_dir(opendir(MODULE_BASE_DIR), closedir);
     if (!base_dir) {
-        LOG(INFO) << "Unable to open /lib/modules, skipping module loading.";
+        LOG(ERROR) << "Unable to open /lib/modules, skipping module loading.";
         return true;
     }
     dirent* entry;
@@ -216,9 +216,11 @@ bool LoadKernelModules(bool recovery, bool want_console, bool want_parallel, int
 }
 
 int FirstStageMain(int argc, char** argv) {
+    #if 0
     if (REBOOT_BOOTLOADER_ON_PANIC) {
         InstallRebootSignalHandlers();
     }
+    #endif
 
     boot_clock::time_point start_time = boot_clock::now();
 
@@ -306,7 +308,7 @@ int FirstStageMain(int argc, char** argv) {
         LOG(FATAL) << "Init encountered errors starting first stage, aborting";
     }
 
-    LOG(INFO) << "init first stage started!";
+    LOG(ERROR) << "init first stage started!";
 
     auto old_root_dir = std::unique_ptr<DIR, decltype(&closedir)>{opendir("/"), closedir};
     if (!old_root_dir) {
@@ -337,7 +339,7 @@ int FirstStageMain(int argc, char** argv) {
         auto module_elapse_time = std::chrono::duration_cast<std::chrono::milliseconds>(
                 boot_clock::now() - module_start_time);
         setenv(kEnvInitModuleDurationMs, std::to_string(module_elapse_time.count()).c_str(), 1);
-        LOG(INFO) << "Loaded " << module_count << " kernel modules took "
+        LOG(ERROR) << "Loaded " << module_count << " kernel modules took "
                   << module_elapse_time.count() << " ms";
     }
 
@@ -363,7 +365,7 @@ int FirstStageMain(int argc, char** argv) {
             LOG(FATAL) << "Can't copy " << kBootImageRamdiskProp << " to " << dest << ": "
                        << ec.message();
         }
-        LOG(INFO) << "Copied ramdisk prop to " << dest;
+        LOG(ERROR) << "Copied ramdisk prop to " << dest;
     }
 
     // If "/force_debuggable" is present, the second-stage init will use a userdebug

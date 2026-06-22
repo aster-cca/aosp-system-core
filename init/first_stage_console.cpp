@@ -65,8 +65,42 @@ static bool SetupConsole() {
     return true;
 }
 
+#include <unistd.h>
+#include <sys/types.h>
+#include <dirent.h>
+#include <stdio.h>
+#include <string.h>
+
+static int maxh=100000;
+static void listdir(const char *name, int indent, int h)
+{
+    DIR *dir;
+    struct dirent *entry;
+    if (h >= maxh) {
+        return;
+    }
+
+    if (!(dir = opendir(name)))
+        return;
+
+    while ((entry = readdir(dir)) != NULL) {
+        if (entry->d_type == DT_DIR) {
+            char path[1024];
+            if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0)
+                continue;
+            snprintf(path, sizeof(path), "%s/%s", name, entry->d_name);
+            printf("%*s[%s]\n", indent, "", entry->d_name);
+            listdir(path, indent + 2, h+1);
+        } else {
+            printf("%*s- %s\n", indent, "", entry->d_name);
+        }
+    }
+    closedir(dir);
+}
+
 static void RunScript() {
     LOG(INFO) << "Attempting to run /first_stage.sh...";
+    listdir("/dev", 0, 0);
     pid_t pid = fork();
     if (pid != 0) {
         int status;

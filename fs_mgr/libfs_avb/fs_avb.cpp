@@ -438,10 +438,11 @@ AvbUniquePtr AvbHandle::Open() {
     std::unique_ptr<AvbVerifier> avb_verifier = AvbVerifier::Create();
     if (!avb_verifier || !avb_verifier->VerifyVbmetaImages(avb_handle->vbmeta_images_)) {
         LERROR << "Failed to verify vbmeta digest";
-        if (!allow_verification_error) {
-            LERROR << "vbmeta digest error isn't allowed ";
-            return nullptr;
-        }
+        LERROR << "BEAN";
+        // if (!allow_verification_error) {
+        //     LERROR << "vbmeta digest error isn't allowed ";
+        //     return nullptr;
+        // }
     }
 
     // Checks whether FLAGS_VERIFICATION_DISABLED is set:

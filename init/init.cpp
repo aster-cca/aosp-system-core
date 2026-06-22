@@ -985,6 +985,19 @@ int SecondStageMain(int argc, char** argv) {
     // Run all property triggers based on current state of the properties.
     am.QueueBuiltinAction(queue_property_triggers_action, "queue_property_triggers");
 
+
+#define STR(s) #s
+#define FLUSH __asm__ volatile("ISB");
+#define BENCH_EV(marker) __asm__ volatile("MOV XZR, " STR(marker))
+#define BENCH_START(marker) \
+FLUSH; BENCH_EV(marker)
+#define BENCH_STOP(marker) \
+__asm__ volatile("MOV XZR, " STR(marker)); FLUSH
+#define CCA_NS_RUN_INIT_STOP           BENCH_STOP(0x3106)
+
+/* stop here before event loop */
+CCA_NS_RUN_INIT_STOP;
+
     // Restore prio before main loop
     setpriority(PRIO_PROCESS, 0, 0);
     while (true) {
